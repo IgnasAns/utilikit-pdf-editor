@@ -5,27 +5,20 @@ use craft::ui::patterns::form_dialogs::{AboutImage, AboutInfo, AboutLink, AboutT
 
 use crate::PdfCraftApp;
 
-/// The ArtCraft mark, unmodified (AGENTS.md §1.2); the framework draws it through its SVG picture.
-const MARK: &[u8] = include_bytes!("../../../../docs/brand/artcraft-mark.svg");
-/// The ArtCraft wordmark for a light theme.
-const LOGO: &[u8] = include_bytes!("../../../../docs/brand/artcraft-logo.svg");
-/// The ArtCraft wordmark for a dark theme, which the light one would not read on.
-const LOGO_WHITE: &[u8] = include_bytes!("../../../../docs/brand/artcraft-logo-white.svg");
+/// The UtiliKit mark (our own artwork, not the upstream brand); the framework draws it through its SVG picture.
+const MARK: &[u8] = include_bytes!("../../../../assets/utilikit/utilikit-mark.svg");
 
-/// What the About tab shows: PdfCraft's name, blurb and version, the ArtCraft brand, and the community links.
+/// What the About tab shows: the app's name, a blurb with the modification notice, the version and the links.
 fn info() -> AboutInfo {
+    // UtiliKit build: the attribution and modification notice (plain text, kept in English).
     let info = AboutInfo::new(
-        "PdfCraft",
-        tl!("A clean-room, open-source PDF application written in Rust. MIT OR Apache-2.0."),
+        "UtiliKit PDF Editor",
+        "A free PDF editor that runs in your browser. It is a modified version based on PdfCraft, an open-source project by the ArtCraft team and contributors, used under the MIT and Apache-2.0 licences. Not affiliated with or endorsed by the ArtCraft team.",
         pdfcraft_engine::build_info::version(),
     )
-    .mark(AboutImage::svg("ArtCraft", MARK))
-    .part_of(AboutImage::svg("ArtCraft", LOGO).dark(LOGO_WHITE))
+    .mark(AboutImage::svg("UtiliKit", MARK))
     .built_with("Rendering: hayro (bootstrap) · UI: egui · Icons: Lucide (ISC) · Fonts: Inter, JetBrains Mono, Dancing Script (OFL)");
-    info.links(pdfcraft_engine::links::LINKS.iter().enumerate().map(|(i, l)| {
-        let label = if i == 0 { tl!("Join our Discord") } else { tl!(l.label) };
-        AboutLink::new(label.to_string(), l.url).icon(IconId::new(l.icon))
-    }))
+    info.links(pdfcraft_engine::links::LINKS.iter().map(|l| AboutLink::new(tl!(l.label).to_string(), l.url).icon(IconId::new(l.icon))))
 }
 
 impl PdfCraftApp {

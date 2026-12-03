@@ -3,7 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>PdfCraft</title>
+    <title>UtiliKit PDF Editor</title>
+    <!-- Tab and home-screen icon: the UtiliKit mark (assets/utilikit, our own artwork). -->
+    <link data-trunk rel="copy-file" href="../../assets/utilikit/favicon-192.png" data-target-path="icons" />
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/favicon-192.png" />
+    <link rel="apple-touch-icon" href="icons/favicon-192.png" />
     <link data-trunk rel="rust" data-wasm-opt="z" />
     <!-- Recognises text off the page's thread (crates/ui-egui/src/workflows/ocr_web.rs). -->
     <link data-trunk rel="rust" href="../pdfcraft-ocr-worker/Cargo.toml" data-type="worker" data-loader-shim data-bindgen-target="web" data-wasm-opt="3" />
