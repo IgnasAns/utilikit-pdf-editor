@@ -22,6 +22,9 @@ type Then = Box<dyn FnOnce(&mut PdfCraftApp, &egui::Context, Picked)>;
 #[derive(Default)]
 pub struct Picks {
     waiting: BTreeMap<PickId, (Option<PickTarget>, Then)>,
+    /// The suggested names of the save picks in `waiting`.
+    #[cfg(target_arch = "wasm32")]
+    save_names: BTreeMap<PickId, String>,
 }
 
 impl std::fmt::Debug for Picks {
@@ -44,7 +47,13 @@ impl PdfCraftApp {
         target: Option<PickTarget>,
         then: impl FnOnce(&mut PdfCraftApp, &egui::Context, Picked) + 'static,
     ) -> PickId {
+        #[cfg(target_arch = "wasm32")]
+        let save_name = if matches!(request.kind, craft::host::PickKind::Save) { request.file_name.clone() } else { None };
         let id = self.host.files().pick(request);
+        #[cfg(target_arch = "wasm32")]
+        if let Some(name) = save_name {
+            self.picks.save_names.insert(id, name);
+        }
         self.picks.waiting.insert(id, (target, Box::new(then)));
         id
     }
@@ -73,6 +82,12 @@ impl PdfCraftApp {
         for id in asked {
             let Some(picked) = self.host.files().take_answer(id) else { continue };
             let Some((target, then)) = self.picks.waiting.remove(&id) else { continue };
+            // The browser has no place to ask for: the file downloads under its suggested name.
+            #[cfg(target_arch = "wasm32")]
+            let picked = match (picked, self.picks.save_names.remove(&id)) {
+                (Picked::Unavailable(_), Some(name)) => Picked::Paths(vec![PathBuf::from(name)]),
+                (picked, _) => picked,
+            };
             if let Picked::Unavailable(cause) = &picked {
                 self.notify_fmt("Couldn't show the file picker: {e}", &[("e", cause.as_str())]);
             }

@@ -26,3 +26,6 @@ Base: PdfCraft v0.23.2. Changes in this version (notice of modification, Apache-
   upstream's README.
 - The OCR models in models/ (fetched at build time from upstream's manifest) are licensed
   CC-BY-SA-4.0 and are unchanged; their licence texts and ATTRIBUTION.txt ship beside them.
+- Saving in the browser (crates/ui-egui/src/app/picks.rs): tools that ask where to save (Reduce File
+  Size, PDF Optimizer, export to Word, PowerPoint, HTML and RTF, and others) download the file under its
+  suggested name, because a browser has no save location to ask for.
